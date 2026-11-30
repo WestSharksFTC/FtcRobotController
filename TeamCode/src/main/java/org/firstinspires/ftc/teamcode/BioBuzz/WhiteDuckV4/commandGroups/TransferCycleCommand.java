@@ -24,16 +24,35 @@ public class TransferCycleCommand extends SequentialCommandGroup {
                 ),
 
                 new ParallelDeadlineGroup(
-                        new WaitCommand(2500),
+                        new WaitCommand(1000),
+
+                        new IntakeTransfer(intake),
+                        new IndexerTransfer(indexer),
+                        new WaitCommand(50),
+                        new IntakeStop(intake),
+                        new IndexerStop(indexer),
+                        new WaitCommand(50),
+
+                        new IntakeTransfer(intake),
+                        new IndexerTransfer(indexer),
+                        new WaitCommand(50),
+                        new IntakeStop(intake),
+                        new IndexerStop(indexer),
+                        new WaitCommand(50),
+
+                        new IntakeTransfer(intake),
+                        new IndexerTransfer(indexer),
+                        new WaitCommand(50),
+                        new IntakeStop(intake),
+                        new IndexerStop(indexer),
+                        new WaitCommand(50),
 
                         new IntakeTransfer(intake),
                         new IndexerTransfer(indexer)
+
                 ),
 
-                new ParallelCommandGroup(
-                        new GateClose(gate),
-                        new AutoCollectCommand(intake, indexer, gate)
-                )
+                new AutoCollectCommand(intake, indexer, gate)
         );
 
         addRequirements(intake, indexer, gate);

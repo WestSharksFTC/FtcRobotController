@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.subsystems.chassis;
 
 import com.seattlesolvers.solverslib.command.SubsystemBase;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 import com.pedropathing.math.Pose;
@@ -9,7 +11,6 @@ import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.drivetrain.DrivePowers;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.seattlesolvers.solverslib.util.TelemetryData;
 
 public class Chassis extends SubsystemBase {
     private final Follower follower;
@@ -59,8 +60,7 @@ public class Chassis extends SubsystemBase {
     }
 
 
-    // Telemetry do Chassis
-    public void addTelemetry(TelemetryData telemetry) {
+    public void addTelemetry(Telemetry telemetry) {
         telemetry.addData("Robot X", getPose().x());
         telemetry.addData("Robot Y", getPose().y());
         telemetry.addData("Robot Heading", Math.toDegrees(getPose().heading()));

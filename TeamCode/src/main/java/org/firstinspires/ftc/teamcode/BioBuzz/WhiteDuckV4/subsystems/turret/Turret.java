@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.subsystems.turret;
 import static org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.subsystems.turret.TurretConstants.*;
 import static org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.subsystems.turret.TurretHardware.*;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.targeting.TargetingSystem;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.utils.MathUtils;
 
@@ -11,7 +12,6 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
-import com.seattlesolvers.solverslib.util.TelemetryData;
 
 public class Turret extends SubsystemBase {
     private final DcMotorEx turretMotor;
@@ -118,14 +118,13 @@ public class Turret extends SubsystemBase {
     }
 
 
-    public void addTelemetry(TelemetryData telemetry) {
+    public void addTelemetry(Telemetry telemetry) {
         telemetry.addData("Turret State", getState());
-        telemetry.addData("Current Position", getCurrentPositionDegrees());
-        telemetry.addData("Current Position (Ticks)", getCurrentPositionTicks());
         telemetry.addData("Target Angle", getTargetAngleDegrees());
-        telemetry.addData("Error Position", targetAngleDegrees - getCurrentPositionDegrees());
-        telemetry.addData("Current Power", getPower());
+        telemetry.addData("Current Position", getCurrentPositionDegrees());
+        telemetry.addData("Error Position", getTargetAngleDegrees() - getCurrentPositionDegrees());
         telemetry.addData("Current Motor Mode", turretMotor.getMode());
+        telemetry.addData("Current Power", getPower());
         telemetry.addData("At Target", isAtTarget());
     }
 

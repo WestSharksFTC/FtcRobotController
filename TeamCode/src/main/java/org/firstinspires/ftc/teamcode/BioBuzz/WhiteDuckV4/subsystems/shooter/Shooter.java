@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.subsystems.shooter;
 import static org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.subsystems.shooter.ShooterConstants.*;
 import static org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.subsystems.shooter.ShooterHardware.*;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.targeting.TargetingSystem;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.utils.MathUtils;
 
@@ -11,7 +12,6 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
-import com.seattlesolvers.solverslib.util.TelemetryData;
 
 public class Shooter extends SubsystemBase {
     private final DcMotorEx outtake;
@@ -130,12 +130,10 @@ public class Shooter extends SubsystemBase {
         }
     }
 
-    public void addTelemetry(TelemetryData telemetry) {
+    public void addTelemetry(Telemetry telemetry) {
         telemetry.addData("Current RPM", getCurrentVelocityRPM());
         telemetry.addData("Target RPM", getTargetVelocityRPM());
         telemetry.addData("Velocity Error RPM", getTargetVelocityRPM() - getCurrentVelocityRPM());
-        telemetry.addData("Current TPS", getCurrentVelocityTicksPerSecond());
-        telemetry.addData("Target TPS", getTargetVelocityTicksPerSecond());
         telemetry.addData("Battery Voltage", getBatteryVoltage());
         telemetry.addData("Applied kF",  lastAppliedKF);
         telemetry.addData("Motor Power", outtake.getPower());

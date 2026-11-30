@@ -1,11 +1,11 @@
 package org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.targeting;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.subsystems.chassis.Chassis;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.field.FieldConstants;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.utils.MathUtils;
 
 import com.pedropathing.math.Pose;
-import com.seattlesolvers.solverslib.util.TelemetryData;
 
 public class TargetingSystem {
     private final Chassis chassis;
@@ -58,12 +58,8 @@ public class TargetingSystem {
         return Math.hypot(deltaX, deltaY);
     }
 
-    public void addTelemetry(TelemetryData telemetry) {
+    public void addTelemetry(Telemetry telemetry) {
         telemetry.addData("Target Hive", atAudienceSide() ? "Audience" : "Back");
-        telemetry.addData("Target X", getTargetX());
-        telemetry.addData("Target Y", getTargetY());
-        telemetry.addData("Distance (in)", getTargetDistanceIN());
-        telemetry.addData("Target Heading", getTargetHeading());
-        telemetry.addData("Turret Angle", getTurretAngle());
+        telemetry.addData("Target Distance (in)", getTargetDistanceIN());
     }
 }

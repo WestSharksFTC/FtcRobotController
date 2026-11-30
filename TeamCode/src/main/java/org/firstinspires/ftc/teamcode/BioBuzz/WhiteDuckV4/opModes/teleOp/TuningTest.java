@@ -38,9 +38,6 @@ public class TuningTest extends CommandOpMode{
     // Controllers
     private GamepadEx driver;
 
-    // Telemetry
-    private TelemetryData telemetryData;
-
     private Intake intake;
     private Indexer indexer;
     private Gate gate;
@@ -67,9 +64,7 @@ public class TuningTest extends CommandOpMode{
 
         // Telemetry
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-        telemetryData = new TelemetryData(telemetry);
 
-        // Subsystems
         // Subsystems
         Chassis chassis = new Chassis(hardwareMap);
         FlowerRamp flowerRamp = new FlowerRamp(hardwareMap);
@@ -146,13 +141,13 @@ public class TuningTest extends CommandOpMode{
         super.run();
 
         // Telemetry
-        telemetryData.addData("Velocity no button", shooterVelocityRPM);
-        telemetryData.addData("Velocity na flywheel", shooter.getCurrentVelocityRPM());
-        telemetryData.addData("Target Velocity", shooter.getTargetVelocityRPM());
-        telemetryData.addData("Distance", targetingSystem.getTargetDistanceIN());
-        telemetryData.addData("", "");
-        shooter.addTelemetry(telemetryData);
+        telemetry.addData("Velocity no button", shooterVelocityRPM);
+        telemetry.addData("Velocity na flywheel", shooter.getCurrentVelocityRPM());
+        telemetry.addData("Target Velocity", shooter.getTargetVelocityRPM());
+        telemetry.addData("Distance", targetingSystem.getTargetDistanceIN());
+        telemetry.addLine();
+        shooter.addTelemetry(telemetry);
 
-        telemetryData.update();
+        telemetry.update();
     }
 }

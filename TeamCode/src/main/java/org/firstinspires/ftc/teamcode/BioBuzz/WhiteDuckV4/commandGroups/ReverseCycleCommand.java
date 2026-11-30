@@ -27,10 +27,7 @@ public class ReverseCycleCommand extends SequentialCommandGroup {
                         new IndexerReverse(indexer)
                 ),
 
-                new ParallelCommandGroup(
-                        new GateClose(gate),
-                        new AutoCollectCommand(intake, indexer, gate)
-                )
+                new AutoCollectCommand(intake, indexer, gate)
         );
 
         addRequirements(intake, indexer, gate);

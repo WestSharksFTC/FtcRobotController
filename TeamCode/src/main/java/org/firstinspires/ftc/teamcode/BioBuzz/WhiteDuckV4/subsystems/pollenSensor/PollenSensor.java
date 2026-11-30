@@ -7,8 +7,8 @@ import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
-import com.seattlesolvers.solverslib.util.TelemetryData;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class PollenSensor extends SubsystemBase {
@@ -67,7 +67,7 @@ public class PollenSensor extends SubsystemBase {
         updateFullState();
     }
 
-    public void addTelemetry(TelemetryData telemetry) {
+    public void addTelemetry(Telemetry telemetry) {
         telemetry.addData("Indexer Full", isIndexerFull());
         telemetry.addData("Top Distance (cm)", getDistanceTopCM());
         telemetry.addData("Bottom Distance (cm)", getDistanceBottomCM());

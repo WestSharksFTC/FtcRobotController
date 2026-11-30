@@ -34,9 +34,6 @@ import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.utils.OpModeStorage;
 @TeleOp
 public class CompTest extends CommandOpMode{
 
-    // Telemetry
-    private TelemetryData telemetryData;
-
     // Subsystems
     private Chassis chassis;
     private FlowerRamp flowerRamp;
@@ -64,7 +61,6 @@ public class CompTest extends CommandOpMode{
 
         // Telemetry
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-        telemetryData = new TelemetryData(telemetry);
 
         // Subsystems
         chassis = new Chassis(hardwareMap);
@@ -121,8 +117,8 @@ public class CompTest extends CommandOpMode{
         super.run();
 
         if(pollenSensor.isIndexerFull()){
-            gamepad1.rumble(1000);
-            gamepad2.rumble(1000);
+            gamepad1.rumble(100);
+            gamepad2.rumble(100);
             gamepad1.setLedColor(255, 0, 0, -1);
             gamepad2.setLedColor(255, 0, 0, -1);
         }else{
@@ -133,56 +129,49 @@ public class CompTest extends CommandOpMode{
         }
 
         // Telemetry
-        telemetryData.addData("==========", "CHASSIS ==========");
-        telemetryData.addData("Field Centric", driveCommand.isFieldCentric() ? "ON" : "OFF");
-        telemetryData.addData("Hold Mode", driveCommand.isHoldEnabled() ? "ON" : "OFF");
-        telemetryData.addData("startAutoPose", opModeStorage.getAutonomousStartPose());
-        telemetryData.addData("endAutoPose", opModeStorage.getAutonomousEndPose());
-        chassis.addTelemetry(telemetryData);
-        telemetryData.addData("", "");
+        telemetry.addLine("========== CHASSIS ==========");
+        telemetry.addData("Field Centric", driveCommand.isFieldCentric() ? "ON" : "OFF");
+        telemetry.addData("Hold Mode", driveCommand.isHoldEnabled() ? "ON" : "OFF");
+        telemetry.addData("startAutoPose", opModeStorage.getAutonomousStartPose());
+        telemetry.addData("endAutoPose", opModeStorage.getAutonomousEndPose());
+        chassis.addTelemetry(telemetry);
+        telemetry.addLine();
 
+        telemetry.addLine("========== FLOWER RAMP ==========");
+        telemetry.addData("Flower Ramp State", flowerRamp.getState());
+        telemetry.addLine();
 
-        telemetryData.addData("==========", "FLOWER RAMP ==========");
-        telemetryData.addData("Flower Ramp State", flowerRamp.getState());
-        telemetryData.addData("", "");
+        telemetry.addLine("========== INTAKE ==========");
+        telemetry.addData("Intake State", intake.getState());
+        telemetry.addLine();
 
+        telemetry.addLine("========== POLLEN SENSOR ==========");
+        pollenSensor.addTelemetry(telemetry);
+        telemetry.addLine();
 
-        telemetryData.addData("==========", "INTAKE ==========");
-        telemetryData.addData("Intake State", intake.getState());
-        telemetryData.addData("", "");
+        telemetry.addLine("========== INDEXER ==========");
+        telemetry.addData("Indexer State", indexer.getState());
+        telemetry.addLine();
 
+        telemetry.addLine("========== GATE ==========");
+        telemetry.addData("Gate State", gate.getState());
+        gate.addTelemetry(telemetry);
+        telemetry.addLine();
 
-        telemetryData.addData("==========", "POLLEN SENSOR ==========");
-        pollenSensor.addTelemetry(telemetryData);
-        telemetryData.addData("", "");
+        telemetry.addLine("========== TURRET ==========");
+        telemetry.addData("Turret State", turret.getState());
+        turret.addTelemetry(telemetry);
+        telemetry.addLine();
 
+        telemetry.addLine("========== SHOOTER ==========");
+        telemetry.addData("Shooter State", shooter.getState());
+        shooter.addTelemetry(telemetry);
+        telemetry.addLine();
 
-        telemetryData.addData("==========", "INDEXER ==========");
-        telemetryData.addData("Indexer State", indexer.getState());
-        telemetryData.addData("", "");
+        telemetry.addLine("========== TARGETING SYSTEM ==========");
+        targetingSystem.addTelemetry(telemetry);
+        telemetry.addLine();
 
-
-        telemetryData.addData("==========", "GATE ==========");
-        telemetryData.addData("Gate State", gate.getState());
-        gate.addTelemetry(telemetryData);
-        telemetryData.addData("", "");
-
-
-        telemetryData.addData("==========", "TURRET ==========");
-        telemetryData.addData("Turret State", turret.getState());
-        turret.addTelemetry(telemetryData);
-        telemetryData.addData("", "");
-
-
-        telemetryData.addData("==========", "SHOOTER ==========");
-        telemetryData.addData("Shooter State", shooter.getState());
-        shooter.addTelemetry(telemetryData);
-        telemetryData.addData("", "");
-
-        telemetryData.addData("==========", "TARGETING SYSTEM ==========");
-        targetingSystem.addTelemetry(telemetryData);
-        telemetryData.addData("", "");
-
-        telemetryData.update();
+        telemetry.update();
     }
 }

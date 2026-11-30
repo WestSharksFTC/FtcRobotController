@@ -7,7 +7,8 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.seattlesolvers.solverslib.util.TelemetryData;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class Gate extends SubsystemBase {
     private final Servo pollenLimiter;
@@ -47,7 +48,7 @@ public class Gate extends SubsystemBase {
         }
     }
 
-    public void addTelemetry(TelemetryData telemetry) {
+    public void addTelemetry(Telemetry telemetry) {
         telemetry.addData("Gate State", state);
         telemetry.addData("Gate Position", pollenLimiter.getPosition());
     }
