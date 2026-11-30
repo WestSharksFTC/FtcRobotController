@@ -10,7 +10,7 @@ public class FlywheelTuning {
     private DcMotorEx shooter;
     private static double encoderCPR = 28;
     private static double gearRatio = 2;
-    private static double kV = 0.0, kS = 0.0, kP = 0.0;
+    private static double kV = 0.0, kS = 0.15, kP = 0.0;
 
     public void init(HardwareMap hardwareMap) {
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");

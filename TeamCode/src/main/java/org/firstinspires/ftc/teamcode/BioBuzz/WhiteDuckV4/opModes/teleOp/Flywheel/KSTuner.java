@@ -8,11 +8,11 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 @Config("Flywheel kS Tuning")
 @TeleOp(name = "Flywheel kS Tuning", group = "Flywheel")
-public class kSTuner extends OpMode {
+public class KSTuner extends OpMode {
 
     FlywheelTuning flywheel = new FlywheelTuning();
 
-    public static double kS = 0.0;
+    public static double kS = 0.15;
 
     double increments[] = {0.000001, 0.00001, 0.0001, 0.001, 0.01};
 
@@ -40,7 +40,7 @@ public class kSTuner extends OpMode {
         flywheel.setMotorPower(kS);
 
         telemetry.addData("Step", "%.6f", currentStep);
-        telemetry.addData("kS", "%.6f", kS);
+        telemetry.addData("kS", kS);
         telemetry.addData("RPM", flywheel.getRPM());
         telemetry.addData("Ticks Per Sec", flywheel.getTicksPerSec());
 

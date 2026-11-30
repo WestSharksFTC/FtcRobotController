@@ -13,7 +13,7 @@ public class kPTuner extends OpMode {
     FlywheelTuning flywheel = new FlywheelTuning();
 
     public static double kV = 0.0;
-    public static double kS = 0.0;
+    public static double kS = 0.15;
     public static double kP = 0.0;
     public double goalRPM = 1500;
 
