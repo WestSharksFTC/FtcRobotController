@@ -117,8 +117,8 @@ public class CompTest extends CommandOpMode{
         super.run();
 
         if(pollenSensor.isIndexerFull()){
-            gamepad1.rumble(100);
-            gamepad2.rumble(100);
+            gamepad1.rumble(1.0, 1.0, -1);
+            gamepad2.rumble(1.0, 1.0, -1);
             gamepad1.setLedColor(255, 0, 0, -1);
             gamepad2.setLedColor(255, 0, 0, -1);
         }else{
@@ -134,6 +134,9 @@ public class CompTest extends CommandOpMode{
         telemetry.addData("Hold Mode", driveCommand.isHoldEnabled() ? "ON" : "OFF");
         telemetry.addData("startAutoPose", opModeStorage.getAutonomousStartPose());
         telemetry.addData("endAutoPose", opModeStorage.getAutonomousEndPose());
+        telemetry.addData("Type", gamepad1.type());
+        telemetry.addData("Robocol", gamepad1.getRobocolMsgType());
+        telemetry.addData("User", gamepad1.getUser());
         chassis.addTelemetry(telemetry);
         telemetry.addLine();
 

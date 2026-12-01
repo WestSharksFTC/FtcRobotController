@@ -67,6 +67,9 @@ public class AutonomousMin extends CommandOpMode{
         shooter = new Shooter(hardwareMap);
         turret = new Turret(hardwareMap);
 
+        intake.setPollenSensor(pollenSensor);
+        indexer.setPollenSensor(pollenSensor);
+
         targetingSystem = new TargetingSystem(chassis);
         ShooterTable shooterTable = new ShooterTable();
 

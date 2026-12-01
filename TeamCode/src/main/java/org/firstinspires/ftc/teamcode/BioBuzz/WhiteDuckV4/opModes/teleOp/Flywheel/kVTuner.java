@@ -12,9 +12,9 @@ public class kVTuner extends OpMode {
 
     FlywheelTuning flywheel = new FlywheelTuning();
 
-    public static double kV = 0.0;
-    public static double kS = 0.15;
-    public double goalRPM = 1500;
+    public static double kV = 0.00036;
+    public static double kS = 0.07;
+    public double goalRPM = 1600;
 
     double increments[] = {0.000001, 0.00001, 0.0001, 0.001, 0.01};
 
@@ -34,10 +34,10 @@ public class kVTuner extends OpMode {
             incrementIndex--;
         }
 
-        if (gamepad1.a) {
-            goalRPM = 1500;
-        } else if (gamepad1.b) {
-            goalRPM = 800;
+        if (gamepad1.aWasPressed()) {
+            goalRPM = 1600;
+        } else if (gamepad1.bWasPressed()) {
+            goalRPM = 1800;
         }
 
         double currentStep = increments[incrementIndex];
@@ -51,6 +51,7 @@ public class kVTuner extends OpMode {
 
         telemetry.addData("Step", "%.6f", currentStep);
         telemetry.addData("kV", "%.6f", kV);
+        telemetry.addData("Goal RPM", goalRPM);
         telemetry.addData("RPM", flywheel.getRPM());
         telemetry.addData("Ticks Per Sec", flywheel.getTicksPerSec());
 
