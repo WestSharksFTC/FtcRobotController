@@ -143,12 +143,13 @@ public class AutonomousMin extends CommandOpMode{
                 new WaitCommand(2000),
 
                 new TransferCycleCommand(intake, indexer, gate),
-                new FollowPathCommand(follower, autonomousPoses.shoot1PosToParkPos()),
 
                 new IntakeStop(intake),
                 new IndexerStop(indexer),
                 new ShooterStopCommand(shooter),
-                new TurretRecentralizeCommand(turret)
+                new TurretRecentralizeCommand(turret),
+
+                new FollowPathCommand(follower, autonomousPoses.shoot1PosToParkPos())
         );
     }
 }

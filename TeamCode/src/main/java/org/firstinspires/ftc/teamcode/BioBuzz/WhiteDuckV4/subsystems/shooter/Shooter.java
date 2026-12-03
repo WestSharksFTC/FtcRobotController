@@ -32,6 +32,7 @@ public class Shooter extends SubsystemBase {
 
     private double targetRPM = 0.0;
     private final PIDFController velocityController = new PIDFController(SHOOTER_KP, SHOOTER_KI, SHOOTER_KD, SHOOTER_KF);
+    private double lastAppliedKF = SHOOTER_KF;
 
     public Shooter(HardwareMap hardwareMap) {
         outtake = hardwareMap.get(DcMotorEx.class, SHOOTER_MOTOR);
@@ -77,9 +78,12 @@ public class Shooter extends SubsystemBase {
     }
 
     // Velocity Control
-    public void setManualVelocity(double targetRPM){
-        this.targetRPM = targetRPM;
-        setState(State.MANUAL_VELOCITY);
+    public void setManualVelocity(double targetRPM) {
+        this.targetRPM = Math.max(0.0, targetRPM);
+        this.state = (this.targetRPM > 0.0) ? State.MANUAL_VELOCITY : State.STOP;
+        if (this.state == State.STOP) {
+            stop();
+        }
     }
 
     private void setVelocityRPM(double targetRPM) {
@@ -126,6 +130,24 @@ public class Shooter extends SubsystemBase {
         return voltage > 0.0 ? voltage : NOMINAL_VOLTAGE;
     }
 
+    // PIDF Voltage Compensation
+    private double calculateAdjustedKF() {
+        double voltage = getBatteryVoltage();
+        if (voltage <= 0.0) {
+            return SHOOTER_KF;
+        }
+        double voltageScale = Range.clip(NOMINAL_VOLTAGE / voltage, 0.75, 1.25);
+        return SHOOTER_KF * voltageScale;
+    }
+
+    private void updateVoltageCompensatedKF() {
+        double adjustedKF = calculateAdjustedKF();
+        if (Math.abs(adjustedKF - lastAppliedKF) > 1e-6) {
+            velocityController.setF(adjustedKF);
+            lastAppliedKF = adjustedKF;
+        }
+    }
+
     public void addTelemetry(Telemetry telemetry) {
         telemetry.addData("Current RPM", getCurrentVelocityRPM());
         telemetry.addData("Target RPM", getTargetVelocityRPM());
@@ -139,6 +161,7 @@ public class Shooter extends SubsystemBase {
 
     @Override
     public void periodic(){
+        updateVoltageCompensatedKF();
         velocityController.setPIDF(SHOOTER_KP, SHOOTER_KI, SHOOTER_KD, SHOOTER_KF);
         update();
     }

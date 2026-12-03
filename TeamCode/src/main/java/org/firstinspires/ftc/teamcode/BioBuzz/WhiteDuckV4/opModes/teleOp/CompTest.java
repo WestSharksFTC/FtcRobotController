@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.flowerRamp.Fl
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.shooter.ShooterAutoVelocityCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.shooter.ShooterStopCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.turret.TurretAutoAimCommand;
+import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.turret.TurretRecentralizeCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.turret.TurretStopCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.subsystems.chassis.Chassis;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.subsystems.flowerRamp.FlowerRamp;
@@ -104,10 +105,10 @@ public class CompTest extends CommandOpMode{
 
         schedule(new AutoCollectCommand(intake, indexer, gate));
 
-        operator.getGamepadButton(GamepadKeys.Button.B).whenPressed(new TransferCycleCommand(intake, indexer, gate));
+        driver.getGamepadButton(GamepadKeys.Button.B).whenPressed(new TransferCycleCommand(intake, indexer, gate));
         operator.getGamepadButton(GamepadKeys.Button.A).whenPressed(new ReverseCycleCommand(intake, indexer, gate));
 
-        operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).toggleWhenPressed(new TurretAutoAimCommand(turret), new TurretStopCommand(turret));
+        operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).toggleWhenPressed(new TurretAutoAimCommand(turret), new TurretRecentralizeCommand(turret));
 
         operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).toggleWhenPressed(new ShooterAutoVelocityCommand(shooter), new ShooterStopCommand(shooter));
     }
@@ -119,13 +120,13 @@ public class CompTest extends CommandOpMode{
         if(pollenSensor.isIndexerFull()){
             gamepad1.rumble(1.0, 1.0, -1);
             gamepad2.rumble(1.0, 1.0, -1);
-            gamepad1.setLedColor(255, 0, 0, -1);
-            gamepad2.setLedColor(255, 0, 0, -1);
+            gamepad1.setLedColor(0, 0, 255, -1);
+            gamepad2.setLedColor(0, 0, 255, -1);
         }else{
             gamepad1.stopRumble();
             gamepad2.stopRumble();
-            gamepad1.setLedColor(0, 0, 255, -1);
-            gamepad2.setLedColor(0, 0, 255, -1);
+            gamepad1.setLedColor(255, 0, 0, -1);
+            gamepad2.setLedColor(255, 0, 0, -1);
         }
 
         // Telemetry
