@@ -3,12 +3,15 @@ package org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.opModes.autonomous;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Velocity;
+import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import com.seattlesolvers.solverslib.util.TelemetryData;
 
@@ -69,7 +72,7 @@ public class AutonomousMid extends CommandOpMode{
         indexer = new Indexer(hardwareMap);
         pollenSensor = new PollenSensor(hardwareMap);
         shooter = new Shooter(hardwareMap);
-        turret = new Turret(hardwareMap);
+        turret = new Turret(hardwareMap, true);
 
         intake.setPollenSensor(pollenSensor);
         indexer.setPollenSensor(pollenSensor);
@@ -139,41 +142,49 @@ public class AutonomousMid extends CommandOpMode{
         telemetry.update();
     }
 
+    private Command drive(Path path) {
+        return new FollowPathCommand(follower, path).withTimeout(4000);
+    }
+
+    private Command shoot() {
+        return new SequentialCommandGroup(
+                new WaitUntilCommand(() -> shooter.isAtTargetVelocity() && turret.isAtTarget()).withTimeout(1500),
+                new TransferCycleCommand(intake, indexer, gate)
+        );
+    }
+
+    private Command collectUntilFull(long maxMs) {
+        return new WaitUntilCommand(pollenSensor::isIndexerFull).withTimeout(maxMs);
+    }
+
     private Command autoRoutine() {
         return new SequentialCommandGroup(
                 new TurretAutoAimCommand(turret),
                 new ShooterAutoVelocityCommand(shooter),
+                shoot(),
 
-                new WaitCommand(2000),
-                new TransferCycleCommand(intake, indexer, gate),
-
-                new FollowPathCommand(follower, autonomousPoses.shoot1PosToCollect1Pos()),
-                new WaitCommand(2000),
-
-                new FollowPathCommand(follower, autonomousPoses.collect1PosToShoot2Pos()),
-                new TransferCycleCommand(intake, indexer, gate),
+                drive(autonomousPoses.shoot1PosToCollect1Pos()),
+                collectUntilFull(2000),
+                drive(autonomousPoses.collect1PosToShoot2Pos()),
+                shoot(),
 
                 new FlowerRampDown(flowerRamp),
                 new ReverseCycleCommand(intake, indexer, gate),
-
-                new FollowPathCommand(follower, autonomousPoses.shoot2PosToCollect2AndShoot3Pos()),
-                new WaitCommand(3000),
-                new TransferCycleCommand(intake, indexer, gate),
+                drive(autonomousPoses.shoot2PosToCollect2AndShoot3Pos()),
+                shoot(),
 
                 new ParallelCommandGroup(
                         new ReverseCycleCommand(intake, indexer, gate),
-                        new FollowPathCommand(follower, autonomousPoses.shoot3PosToCollect3Pos())
+                        drive(autonomousPoses.shoot3PosToCollect3Pos())
                 ),
-
-                new WaitCommand(3000),
-
-                new FollowPathCommand(follower, autonomousPoses.collect3PosToShoot4Pos()),
-                new TransferCycleCommand(intake, indexer, gate),
+                collectUntilFull(2000),
+                drive(autonomousPoses.collect3PosToShoot4Pos()),
+                shoot(),
 
                 new ParallelCommandGroup(
                         new FlowerRampUp(flowerRamp),
                         new ReverseCycleCommand(intake, indexer, gate),
-                        new FollowPathCommand(follower, autonomousPoses.shoot4PosToParkPos())
+                        drive(autonomousPoses.shoot4PosToParkPos())
                 ),
 
                 new IntakeStop(intake),

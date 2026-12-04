@@ -6,6 +6,7 @@ import com.pedropathing.math.Pose;
 public class OpModeStorage {
     private static final PoseFactory poseFactory = PoseFactory.degrees();
 
+    public static final Pose resetPose = poseFactory.of(8, 8, 0);
     private static final Pose autonomousStartPose = poseFactory.of(56, 8, 180);
     private static Pose autonomousEndPose = poseFactory.of(56, 8, 180);
 
@@ -18,6 +19,6 @@ public class OpModeStorage {
     }
 
     public void setAutonomousEndPose(Pose pose){
-        autonomousEndPose = poseFactory.of(pose.x(), pose.y(), pose.heading());
+        autonomousEndPose = new Pose(pose.x(), pose.y(), pose.heading());
     }
 }

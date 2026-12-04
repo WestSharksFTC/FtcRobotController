@@ -27,14 +27,14 @@ public class Turret extends SubsystemBase {
 
     private double targetAngleDegrees = 0.0;
 
-    public Turret(HardwareMap hardwareMap) {
+    public Turret(HardwareMap hardwareMap, boolean resetEncoder) {
         turretMotor = hardwareMap.get(DcMotorEx.class, TURRET_MOTOR);
 
         turretMotor.setDirection(DcMotorEx.Direction.REVERSE);
 
         turretMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
 
-        turretMotor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        if (resetEncoder) turretMotor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         turretMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
     }
 

@@ -1,25 +1,27 @@
 package org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.opModes.teleOp;
 
+import com.acmerobotics.dashboard.canvas.Canvas;
+
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
-import com.seattlesolvers.solverslib.util.TelemetryData;
 
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commandGroups.AutoCollectCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commandGroups.ReverseCycleCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commandGroups.TransferCycleCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.chassis.DriveCommand;
+import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.chassis.ResetPose;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.flowerRamp.FlowerRampDown;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.flowerRamp.FlowerRampUp;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.shooter.ShooterAutoVelocityCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.shooter.ShooterStopCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.turret.TurretAutoAimCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.turret.TurretRecentralizeCommand;
-import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.turret.TurretStopCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.subsystems.chassis.Chassis;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.subsystems.flowerRamp.FlowerRamp;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.subsystems.gate.Gate;
@@ -71,7 +73,7 @@ public class CompTest extends CommandOpMode{
         indexer = new Indexer(hardwareMap);
         pollenSensor = new PollenSensor(hardwareMap);
         shooter = new Shooter(hardwareMap);
-        turret = new Turret(hardwareMap);
+        turret = new Turret(hardwareMap, false);
 
         intake.setPollenSensor(pollenSensor);
         indexer.setPollenSensor(pollenSensor);
@@ -96,6 +98,8 @@ public class CompTest extends CommandOpMode{
         );
 
         chassis.setDefaultCommand(driveCommand);
+
+        driver.getGamepadButton(GamepadKeys.Button.TOUCHPAD).whenPressed(new ResetPose(chassis));
 
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(new InstantCommand(() -> driveCommand.toggleFieldCentric()));
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(new InstantCommand(() -> driveCommand.toggleHold()));
@@ -175,6 +179,37 @@ public class CompTest extends CommandOpMode{
         telemetry.addLine("========== TARGETING SYSTEM ==========");
         targetingSystem.addTelemetry(telemetry);
         telemetry.addLine();
+
+        // ==========================================================
+        // TUDO ISSO AQUI DENTRO DO run() (PARA RODAR A CADA CICLO):
+        // ==========================================================
+        TelemetryPacket packet = new TelemetryPacket();
+        Canvas fieldOverlay = packet.fieldOverlay();
+
+        double robotX = chassis.getPose().x();
+        double robotY = chassis.getPose().y();
+
+        double dashX = 72 - robotX;
+        double dashY = 72 - robotY;
+
+        double robotHeading = chassis.getPose().heading();
+        double robotRadius = 8.0;
+
+
+        fieldOverlay.drawImage("/images/biobuzz.png", 0, 0, 144, 144);
+        fieldOverlay.setRotation(-Math.toRadians(180));
+        fieldOverlay.setStroke("#3F51B5");
+        fieldOverlay.setStrokeWidth(1);
+        fieldOverlay.strokeCircle(dashX, dashY, robotRadius);
+
+        fieldOverlay.strokeLine(
+                dashX,
+                dashY,
+                dashX + robotRadius * Math.cos(robotHeading + Math.toRadians(180)),
+                dashY + robotRadius * Math.sin(robotHeading + Math.toRadians(180))
+        );
+
+        FtcDashboard.getInstance().sendTelemetryPacket(packet);
 
         telemetry.update();
     }

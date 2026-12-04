@@ -7,6 +7,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.targeting.TargetingSystem;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.utils.MathUtils;
 
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
@@ -33,6 +34,8 @@ public class Shooter extends SubsystemBase {
     private double targetRPM = 0.0;
     private final PIDFController velocityController = new PIDFController(SHOOTER_KP, SHOOTER_KI, SHOOTER_KD, SHOOTER_KF);
     private double lastAppliedKF = SHOOTER_KF;
+    private final ElapsedTime voltageTimer = new ElapsedTime();
+    private double cachedVoltage = NOMINAL_VOLTAGE;
 
     public Shooter(HardwareMap hardwareMap) {
         outtake = hardwareMap.get(DcMotorEx.class, SHOOTER_MOTOR);
@@ -125,9 +128,13 @@ public class Shooter extends SubsystemBase {
         return targetRPM;
     }
 
-    public double getBatteryVoltage(){
-        double voltage = batteryVoltageSensor.getVoltage();
-        return voltage > 0.0 ? voltage : NOMINAL_VOLTAGE;
+    public double getBatteryVoltage() {
+        if (voltageTimer.milliseconds() > 500) {
+            double v = batteryVoltageSensor.getVoltage();
+            if (v > 0.0) cachedVoltage = v;
+            voltageTimer.reset();
+        }
+        return cachedVoltage;
     }
 
     // PIDF Voltage Compensation
@@ -161,8 +168,7 @@ public class Shooter extends SubsystemBase {
 
     @Override
     public void periodic(){
-        updateVoltageCompensatedKF();
-        velocityController.setPIDF(SHOOTER_KP, SHOOTER_KI, SHOOTER_KD, SHOOTER_KF);
+        velocityController.setPIDF(SHOOTER_KP, SHOOTER_KI, SHOOTER_KD, calculateAdjustedKF());
         update();
     }
 }

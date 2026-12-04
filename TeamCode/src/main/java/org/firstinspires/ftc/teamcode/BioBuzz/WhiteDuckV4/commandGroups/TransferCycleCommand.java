@@ -25,7 +25,7 @@ public class TransferCycleCommand extends SequentialCommandGroup {
                         new IntakeTransfer(intake),
                         new IndexerTransfer(indexer),
 
-                        new WaitCommand(2500)
+                        new WaitCommand(1500)
                 ),
 
                 new AutoCollectCommand(intake, indexer, gate)
