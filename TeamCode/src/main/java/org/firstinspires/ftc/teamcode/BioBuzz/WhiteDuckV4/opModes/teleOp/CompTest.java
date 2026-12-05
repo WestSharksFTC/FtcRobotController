@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.chassis.Reset
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.flowerRamp.FlowerRampDown;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.flowerRamp.FlowerRampUp;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.shooter.ShooterAutoVelocityCommand;
+import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.shooter.ShooterManualVelocityCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.shooter.ShooterStopCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.turret.TurretAutoAimCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.turret.TurretRecentralizeCommand;
@@ -112,9 +113,10 @@ public class CompTest extends CommandOpMode{
         driver.getGamepadButton(GamepadKeys.Button.B).whenPressed(new TransferCycleCommand(intake, indexer, gate));
         operator.getGamepadButton(GamepadKeys.Button.A).whenPressed(new ReverseCycleCommand(intake, indexer, gate));
 
-        operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).toggleWhenPressed(new TurretAutoAimCommand(turret), new TurretRecentralizeCommand(turret));
+        operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).toggleWhenPressed(new TurretAutoAimCommand(turret), new TurretRecentralizeCommand(turret));
+        operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).toggleWhenPressed(new ShooterAutoVelocityCommand(shooter), new ShooterManualVelocityCommand(shooter, () -> 1600));
 
-        operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).toggleWhenPressed(new ShooterAutoVelocityCommand(shooter), new ShooterStopCommand(shooter));
+        operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(new ShooterStopCommand(shooter));
     }
 
     @Override

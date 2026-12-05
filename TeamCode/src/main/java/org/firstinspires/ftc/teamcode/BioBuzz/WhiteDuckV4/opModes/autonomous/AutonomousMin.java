@@ -3,14 +3,16 @@ package org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.opModes.autonomous;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
-import com.seattlesolvers.solverslib.util.TelemetryData;
 
+import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commandGroups.AutoCollectCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commandGroups.TransferCycleCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.indexer.IndexerStop;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.intake.IntakeStop;
@@ -35,7 +37,7 @@ public class AutonomousMin extends CommandOpMode{
 
     // Follower
     private Follower follower;
-    private AutonomousPoses autonomousPoses;
+    private AutonomousMinPoses autonomousMinPoses;
     private OpModeStorage opModeStorage;
 
     // Subsystems
@@ -76,7 +78,7 @@ public class AutonomousMin extends CommandOpMode{
         turret.setTargetingSystem(targetingSystem);
         shooter.setTargetingSystemAndShooterTable(targetingSystem, shooterTable);
 
-        autonomousPoses = new AutonomousPoses();
+        autonomousMinPoses = new AutonomousMinPoses();
         opModeStorage = new OpModeStorage();
         follower = chassis.getFollower();
         follower.setPose(opModeStorage.getAutonomousStartPose());
@@ -136,20 +138,43 @@ public class AutonomousMin extends CommandOpMode{
         telemetry.update();
     }
 
+    private Command drive(Path path) {
+        return new FollowPathCommand(follower, path).withTimeout(4000);
+    }
+
+    private Command shoot() {
+        return new SequentialCommandGroup(
+                new WaitUntilCommand(() -> shooter.isAtTargetVelocity() && turret.isAtTarget()).withTimeout(1500),
+                new TransferCycleCommand(intake, indexer, gate)
+        );
+    }
+
+    private Command collectUntilFull(long maxMs) {
+        return new WaitUntilCommand(pollenSensor::isIndexerFull).withTimeout(maxMs);
+    }
+
     private Command autoRoutine() {
         return new SequentialCommandGroup(
                 new TurretAutoAimCommand(turret),
                 new ShooterAutoVelocityCommand(shooter),
-                new WaitCommand(2000),
+                shoot(),
 
-                new TransferCycleCommand(intake, indexer, gate),
+                drive(autonomousMinPoses.preCollectGarden()),
+                new AutoCollectCommand(intake, indexer, gate),
+
+                drive(autonomousMinPoses.collectGarden()),
+                collectUntilFull(2000),
+
+                drive(autonomousMinPoses.preShoot()),
+                drive(autonomousMinPoses.shoot()),
+                shoot(),
+
+                drive(autonomousMinPoses.parkPos()),
 
                 new IntakeStop(intake),
                 new IndexerStop(indexer),
                 new ShooterStopCommand(shooter),
-                new TurretRecentralizeCommand(turret),
-
-                new FollowPathCommand(follower, autonomousPoses.shoot1PosToParkPos())
+                new TurretRecentralizeCommand(turret)
         );
     }
 }

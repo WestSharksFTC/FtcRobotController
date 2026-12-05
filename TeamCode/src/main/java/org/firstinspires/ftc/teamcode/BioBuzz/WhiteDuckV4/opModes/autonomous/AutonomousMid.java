@@ -3,18 +3,16 @@ package org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.opModes.autonomous;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.math.Velocity;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
-import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
-import com.seattlesolvers.solverslib.util.TelemetryData;
 
+import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commandGroups.AutoCollectCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commandGroups.ReverseCycleCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commandGroups.TransferCycleCommand;
 import org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.commands.flowerRamp.FlowerRampDown;
@@ -42,7 +40,7 @@ public class AutonomousMid extends CommandOpMode{
 
     // Follower
     private Follower follower;
-    private AutonomousPoses autonomousPoses;
+    private AutonomousMidPoses autonomousMidPoses;
     private OpModeStorage opModeStorage;
 
     // Subsystems
@@ -83,7 +81,7 @@ public class AutonomousMid extends CommandOpMode{
         turret.setTargetingSystem(targetingSystem);
         shooter.setTargetingSystemAndShooterTable(targetingSystem, shooterTable);
 
-        autonomousPoses = new AutonomousPoses();
+        autonomousMidPoses = new AutonomousMidPoses();
         opModeStorage = new OpModeStorage();
         follower = chassis.getFollower();
         follower.setPose(opModeStorage.getAutonomousStartPose());
@@ -163,29 +161,47 @@ public class AutonomousMid extends CommandOpMode{
                 new ShooterAutoVelocityCommand(shooter),
                 shoot(),
 
-                drive(autonomousPoses.shoot1PosToCollect1Pos()),
+                drive(autonomousMidPoses.preCollectGarden()),
+                new AutoCollectCommand(intake, indexer, gate),
+
+                drive(autonomousMidPoses.collectGarden()),
                 collectUntilFull(2000),
-                drive(autonomousPoses.collect1PosToShoot2Pos()),
+
+                drive(autonomousMidPoses.preShoot1()),
+                drive(autonomousMidPoses.shoot1()),
                 shoot(),
 
-                new FlowerRampDown(flowerRamp),
-                new ReverseCycleCommand(intake, indexer, gate),
-                drive(autonomousPoses.shoot2PosToCollect2AndShoot3Pos()),
-                shoot(),
-
+                new AutoCollectCommand(intake, indexer, gate),
                 new ParallelCommandGroup(
-                        new ReverseCycleCommand(intake, indexer, gate),
-                        drive(autonomousPoses.shoot3PosToCollect3Pos())
+                        new FlowerRampDown(flowerRamp),
+                        drive(autonomousMidPoses.collectFlower1())
                 ),
                 collectUntilFull(2000),
-                drive(autonomousPoses.collect3PosToShoot4Pos()),
-                shoot(),
 
                 new ParallelCommandGroup(
-                        new FlowerRampUp(flowerRamp),
-                        new ReverseCycleCommand(intake, indexer, gate),
-                        drive(autonomousPoses.shoot4PosToParkPos())
+                        drive(autonomousMidPoses.shoot2()),
+                        new FlowerRampUp(flowerRamp)
                 ),
+                shoot(),
+
+                drive(autonomousMidPoses.preCollectFlower2()),
+
+                new AutoCollectCommand(intake, indexer, gate),
+                new ParallelCommandGroup(
+                        new FlowerRampDown(flowerRamp),
+                        drive(autonomousMidPoses.collectFlower2())
+                ),
+                collectUntilFull(2000),
+
+                new ParallelCommandGroup(
+                        drive(autonomousMidPoses.preShoot3()),
+                        new FlowerRampUp(flowerRamp)
+                ),
+
+                drive(autonomousMidPoses.shoot3()),
+                shoot(),
+
+                drive(autonomousMidPoses.parkPos()),
 
                 new IntakeStop(intake),
                 new IndexerStop(indexer),

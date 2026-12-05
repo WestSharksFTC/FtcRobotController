@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.opModes.teleOp.Flywheel;
+package org.firstinspires.ftc.teamcode.SharksLib.Flywheel;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;

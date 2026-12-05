@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.BioBuzz.WhiteDuckV4.opModes.teleOp.Flywheel;
+package org.firstinspires.ftc.teamcode.SharksLib.Flywheel;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
@@ -6,16 +6,13 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-@Config("Flywheel kP Tuning")
-@TeleOp(name = "Flywheel kP Tuning", group = "Flywheel")
-public class kPTuner extends OpMode {
+@Config("Flywheel kS Tuning")
+@TeleOp(name = "Flywheel kS Tuning", group = "Flywheel")
+public class KSTuner extends OpMode {
 
     FlywheelTuning flywheel = new FlywheelTuning();
 
-    public static double kV = 0.00036;
     public static double kS = 0.07;
-    public static double kP = 0.002;
-    public double goalRPM = 1600;
 
     double increments[] = {0.000001, 0.00001, 0.0001, 0.001, 0.01};
 
@@ -35,29 +32,17 @@ public class kPTuner extends OpMode {
             incrementIndex--;
         }
 
-        if (gamepad1.aWasPressed()) {
-            goalRPM = 1600;
-        } else if (gamepad1.bWasPressed()) {
-            goalRPM = 1800;
-        }
-
         double currentStep = increments[incrementIndex];
 
-        if (gamepad1.dpadUpWasPressed()) { kP += currentStep; }
-        if (gamepad1.dpadDownWasPressed()) { kP -= currentStep; }
+        if (gamepad1.dpadUpWasPressed()) { kS += currentStep; }
+        if (gamepad1.dpadDownWasPressed()) { kS -= currentStep; }
 
-        double feedforward = (kV * goalRPM) + kS;
-        double error = goalRPM - flywheel.getRPM();
-        double feedback = error * kP;
-        double power = feedforward + feedback;
-
-        flywheel.setMotorPower(power);
+        flywheel.setMotorPower(kS);
 
         telemetry.addData("Step", "%.6f", currentStep);
-        telemetry.addData("kP", "%.6f", kP);
-        telemetry.addData("Error", error);
+        telemetry.addData("kS", kS);
         telemetry.addData("RPM", flywheel.getRPM());
-        telemetry.addData("Goal RPM", goalRPM);
+        telemetry.addData("Ticks Per Sec", flywheel.getTicksPerSec());
 
         telemetry.update();
     }
